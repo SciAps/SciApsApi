@@ -19,6 +19,7 @@ The SciAps Remote Control API allows clients to query and apply acquisition sett
 | /api/v2/energyCal                 | GET    | -                                                                                                  | -                                                                  | XCalibration                                                                | Return calibration coefficients                                           |
 | /api/v2/energyCal                 | POST   | -                                                                                                  | -                                                                  | -                                                                           | Run an energy calibration                                                 |
 | /api/v2/whiteRefCalibrate         | POST   | autoExposure=[true/false]                                                                          | -                                                                  | -                                                                           |                                                                           |
+| /api/v2/optimize                  | POST   | -                                                                                                  | -                                                                  | -                                                                           | Optimizes the acquisition settings (only for FS6/LS6/TS6 devices)         |
 | /api/v2/acquisitionParams/user    | GET    | mode=[mode]                                                                                        | -                                                                  | ZAcquisitionSettings<br/>or<br/>XAcquisitionSettings                        | Returns user acquisition settings for the given mode                      |
 | /api/v2/acquisitionParams         | GET    | -                                                                                                  | -                                                                  | NAcquisitionSettings                                                        |                                                                           |
 | /api/v2/acquisitionParams/user    | PUT    | mode=[mode]                                                                                        | ZAcquisitionSettings<br/>or<br/>XAcquisitionSettings               | -                                                                           | Applies user acquisition settings for the given mode                      |
@@ -407,6 +408,20 @@ Example usage:
 ```
 $ curl -X POST http://192.168.42.129:8080/api/v2/whiteRefCalibrate?autoExposure=true
 {"status":"CODE_SUCCESS","abortedByUser":"false","errorCode":0}
+```
+
+### Optimize
+
+#### /api/v2/optimize
+
+This endpoint is only for FS6/LS6/TS6 devices.  It finds the best VNIR integration time and SWIR gain and offset, and
+saves them as acquisition settings on the analyzer.  Run **/api/v2/whiteRefCalibrate** afterward, as the White Reference has to match the new
+settings.
+
+Example usage:
+```
+$ curl -X POST http://192.168.42.129:8080/api/v2/optimize
+{"status":"CODE_SUCCESS","errorMsg":null,"abortedByUser":false,"errorCode":0}
 ```
 
 ### Tests
