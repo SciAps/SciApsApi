@@ -81,6 +81,7 @@ $ curl http://192.168.42.129:8080/api/v2/id
 ```
 
 ### Image Capture
+These commands are not available on FS6/LS6/TS6 devices, which have no camera.
 
 #### /api/v2/photo
 This endpoint is used to get a high resolution camera image. The endpoint requires a camera type, either
@@ -447,9 +448,12 @@ can be found
 
 FS6/LS6/TS6 devices return an AsdTestResult object instead, which differs only in its metadata.  Details can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdTestResult.java)
+They take no NTestSettings body, and run the test with the settings saved on the analyzer.
 
 Example usage:
 ```
+# Perform a Minerals test on an FS6/LS6/TS6 device
+$ curl -X POST --output output.json http://192.168.42.129:8080/api/v2/test?mode=Minerals
 # Perform an Mining test with default settings
 $ curl -X POST -H "Content-Type: application/json" -d '{}' --output output.json http://192.168.42.129:8080/api/v2/test?mode=Mining
 # Perform an Mining test with specified settings
