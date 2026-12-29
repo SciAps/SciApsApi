@@ -380,6 +380,7 @@ $ curl -X POST -H "Content-Type: application/json" -d @settings.json --output ou
 #### /api/v2/config
 Details of the NInstrumentConfig object can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NInstrumentConfig.java)
+This endpoint is not available on FS6/LS6/TS6 devices.
 
 Example usage:
 ```
@@ -432,6 +433,7 @@ These commands relate to running tests which return mode-specific data, includin
 This endpoint is used to retrieve or apply test settings.  This endpoint requires a mode to be passed which can
 be obtained from the **apps** field of the InstrumentId object.  Details of the NTestSettings object can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NTestSettings.java)
+This endpoint is not available on FS6/LS6/TS6 devices.
 
 Example usage:
 ```
