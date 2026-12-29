@@ -29,12 +29,12 @@ The SciAps Remote Control API allows clients to query and apply acquisition sett
 | /api/v2/testSettings              | GET    | mode=[mode]                                                                                        | -                                                                  | NTestSettings                                                               | Returns test settings for the given mode                                  |
 | /api/v2/testSettings              | PUT    | mode=[mode]                                                                                        | NTestSettings                                                      | -                                                                           | Applies test settings for the given mode                                  |
 | /api/v2/testSettings              | POST   | mode=[mode]                                                                                        | -                                                                  | -                                                                           | Reset test settings for the given mode to factory defaults                |
-| /api/v2/test/                     | POST   | mode=[mode]                                                                                        | NTestSettings                                                      | NTestResult                                                                 | Runs a test using the given user acquisition settings                     |
+| /api/v2/test/                     | POST   | mode=[mode]                                                                                        | NTestSettings                                                      | NTestResult<br/>or<br/>AsdTestResult                                        | Runs a test using the given user acquisition settings                     |
 | /api/v2/acquisitionParams/factory | GET    | mode=[mode]                                                                                        | -                                                                  | ZFactoryAcquisitionSettings<br/>or<br/>XFactoryAcquisitionSettings          | Returns factory acquisition settings for the given mode                   |
 | /api/v2/acquisitionParams/factory | PUT    | mode=[mode]                                                                                        | ZFactoryAcquisitionSettings<br/>or<br/>XFactoryAcquisitionSettings | -                                                                           | Applies factory acquisition settings for the given mode                   |
 | /api/v2/acquisitionParams/factory | POST   | mode=[mode]                                                                                        | -                                                                  | -                                                                           | Reset factory acquisition settings for the given mode to factory defaults |
 | /api/v2/acquire/{spectra}         | POST   | mode=[mode]<br/>spectraFormat=[format]<br/>homeStage=[true/false] (LIBS)                           | ZFactoryAcquisitionSettings<br/>or<br/>XFactoryAcquisitionSettings | ZAcquisitionResult<br/>or<br/>XAcquisitionResult                            | Acquire spectra using the given factory acquisition settings              |
-| /api/v2/acquire                   | POST   | -                                                                                                  | NAcquisitionSettings                                               | NAcquisitionResult                                                          | Acquire spectra using the given acquisition settings                      |
+| /api/v2/acquire                   | POST   | -                                                                                                  | NAcquisitionSettings                                               | NAcquisitionResult<br/>or<br/>AsdAcquisitionResult                          | Acquire spectra using the given acquisition settings                      |
 | /api/v2/purge/start               | POST   | -                                                                                                  | -                                                                  | -                                                                           | Start Argon purge                                                         |
 | /api/v2/purge/stop                | POST   | -                                                                                                  | -                                                                  | -                                                                           | Stop Argon purge                                                          |
 | /api/v2/purge/status              | GET    | -                                                                                                  | -                                                                  | ArgonPurgeStatus                                                            | Get Argon purge status                                                    |
@@ -430,6 +430,9 @@ passed which can be obtained from the **apps** field of the InstrumentId object.
 can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NTestResult.java)
 
+FS6/LS6/TS6 devices return an AsdTestResult object instead, which differs only in its metadata.  Details can be found
+[here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdTestResult.java)
+
 Example usage:
 ```
 # Perform an Mining test with default settings
@@ -455,6 +458,10 @@ $ curl -X PUT -H "Content-Type: application/json" -d @settings.json http://192.1
 #### /api/v2/acquire
 This endpoint is used to initiate raw spectra acquisition.  Details of the NAcquisitionResult object can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NAcquisitionResult.java)
+
+FS6/LS6/TS6 devices return an AsdAcquisitionResult object instead, which differs only in its metadata.  Details can be found
+[here,](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdAcquisitionResult.java) and details of
+the metadata [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdAcquisitionMetadata.java)
 
 Example usage:
 ```

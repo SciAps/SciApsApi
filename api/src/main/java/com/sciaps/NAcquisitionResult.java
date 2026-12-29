@@ -2,6 +2,7 @@ package com.sciaps;
 
 import java.util.List;
 
+/** An acquisition's result, only for reveNIR devices. */
 public class NAcquisitionResult {
     public String status;
     public boolean abortedByUser;
