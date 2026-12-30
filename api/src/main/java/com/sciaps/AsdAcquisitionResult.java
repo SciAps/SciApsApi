@@ -8,6 +8,7 @@ public class AsdAcquisitionResult {
     public boolean abortedByUser;
     public int errorCode;
     public String errorMsg;                          // Reason for a failure, null on success
+    public boolean isWhiteRefOutdated;               // The saved White Reference does not match the settings, so no Refl
     public List<NSpectrum> spectra;
     public List<AsdAcquisitionMetadata> metadata;    // One entry per spectrometer
 }

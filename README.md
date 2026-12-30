@@ -18,7 +18,7 @@ The SciAps Remote Control API allows clients to query and apply acquisition sett
 | /api/v2/wlcalibration             | POST   | mode=[mode]                                                                                        | -                                                                  | -                                                                           | Run a wavelength calibration                                              |
 | /api/v2/energyCal                 | GET    | -                                                                                                  | -                                                                  | XCalibration                                                                | Return calibration coefficients                                           |
 | /api/v2/energyCal                 | POST   | -                                                                                                  | -                                                                  | -                                                                           | Run an energy calibration                                                 |
-| /api/v2/whiteRefCalibrate         | POST   | autoExposure=[true/false]                                                                          | -                                                                  | -                                                                           |                                                                           |
+| /api/v2/whiteRefCalibrate         | POST   | autoExposure=[true/false] (reveNIR)                                                                | -                                                                  | -                                                                           |                                                                           |
 | /api/v2/optimize                  | POST   | -                                                                                                  | -                                                                  | -                                                                           | Optimizes the acquisition settings (only for FS6/LS6/TS6 devices)         |
 | /api/v2/acquisitionParams/user    | GET    | mode=[mode]                                                                                        | -                                                                  | ZAcquisitionSettings<br/>or<br/>XAcquisitionSettings                        | Returns user acquisition settings for the given mode                      |
 | /api/v2/acquisitionParams         | GET    | -                                                                                                  | -                                                                  | NAcquisitionSettings                                                        |                                                                           |
@@ -402,14 +402,18 @@ $ curl http://192.168.42.129:8080/api/v2/status
 
 #### /api/v2/whiteRefCalibrate
 
-This endpoint causes a White Reference calibration to be performed.  The `autoExposure` parameter controls whether
-the exposure settings are recalculated and saved in addition to the external white reference scaling values.  `AutoExposure`
-is enabled by default.
+This endpoint causes a White Reference calibration to be performed.  `autoExposure` (reveNIR only, default true) also
+recalculates and saves the exposure times.  On FS6/LS6/TS6 devices, use **/api/v2/optimize** to update the acquisition
+settings.
 
 Example usage:
 ```
+# reveNIR
 $ curl -X POST http://192.168.42.129:8080/api/v2/whiteRefCalibrate?autoExposure=true
 {"status":"CODE_SUCCESS","abortedByUser":"false","errorCode":0}
+# FS6/LS6/TS6
+$ curl -X POST http://192.168.42.129:8080/api/v2/whiteRefCalibrate
+{"status":"CODE_SUCCESS","errorMsg":null,"abortedByUser":false,"errorCode":0}
 ```
 
 ### Optimize
@@ -456,6 +460,9 @@ They take no NTestSettings body, and run the test with the settings saved on the
 `errorMsg` is the reason for a failure in the analyzer's language, and null on success.  It is meant to be displayed, so
 use `status` or `errorCode` in program logic.
 
+On FS6/LS6/TS6 devices, the `Refl` spectrum is only returned when a White Reference is saved on the analyzer.  Without
+one, a Minerals test fails with `CODE_INVALID_EXT_WHITE_REF`; run **/api/v2/whiteRefCalibrate** first.
+
 Example usage:
 ```
 # Perform a Minerals test on an FS6/LS6/TS6 device
@@ -473,6 +480,7 @@ These commands relate to acquiring spectra only.
 This endpoint is used to retrieve or apply acquisition settings, which apply to all modes.  Details of the
 NAcquisitionSettings object can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NAcquisitionSettings.java)
+This endpoint is not available on FS6/LS6/TS6 devices.
 
 Example usage:
 ```
@@ -488,8 +496,16 @@ FS6/LS6/TS6 devices return an AsdAcquisitionResult object instead, which differs
 field, the same as in **/api/v2/test**.  Details can be found
 [here,](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdAcquisitionResult.java) and details of
 the metadata [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdAcquisitionMetadata.java)
+They take no NAcquisitionSettings body, and acquire with the settings saved on the analyzer.
+
+On FS6/LS6/TS6 devices, the `Refl` spectrum is only returned when the White Reference saved on the analyzer matches the
+acquisition settings; otherwise only `S` (sample DNs) is.  `isWhiteRefOutdated` is true when one is saved but does not
+match.
 
 Example usage:
 ```
+# reveNIR
 $ curl -X POST -H "Content-Type: application/json" -d @settings.json --output output.json http://192.168.42.129:8080/api/v2/acquire
+# FS6/LS6/TS6
+$ curl -X POST --output output.json http://192.168.42.129:8080/api/v2/acquire
 ```
