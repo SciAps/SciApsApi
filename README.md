@@ -21,7 +21,7 @@ The SciAps Remote Control API allows clients to query and apply acquisition sett
 | /api/v2/whiteRefCalibrate         | POST   | autoExposure=[true/false] (reveNIR)                                                                | -                                                                  | -                                                                           |                                                                           |
 | /api/v2/optimize                  | POST   | -                                                                                                  | -                                                                  | -                                                                           | Optimizes the acquisition settings (only for FS6/LS6/TS6 devices)         |
 | /api/v2/acquisitionParams/user    | GET    | mode=[mode]                                                                                        | -                                                                  | ZAcquisitionSettings<br/>or<br/>XAcquisitionSettings                        | Returns user acquisition settings for the given mode                      |
-| /api/v2/acquisitionParams         | GET    | -                                                                                                  | -                                                                  | NAcquisitionSettings                                                        |                                                                           |
+| /api/v2/acquisitionParams         | GET    | -                                                                                                  | -                                                                  | NAcquisitionSettings<br/>or<br/>AsdAcquisitionSettings                      | Returns acquisition settings                                              |
 | /api/v2/acquisitionParams/user    | PUT    | mode=[mode]                                                                                        | ZAcquisitionSettings<br/>or<br/>XAcquisitionSettings               | -                                                                           | Applies user acquisition settings for the given mode                      |
 | /api/v2/acquisitionParams         | PUT    | -                                                                                                  | NAcquisitionSettings                                               | -                                                                           |                                                                           |
 | /api/v2/acquisitionParams/user    | POST   | mode=[mode]                                                                                        | -                                                                  | -                                                                           | Reset user acquisition settings for the given mode to factory defaults    |
@@ -480,12 +480,18 @@ These commands relate to acquiring spectra only.
 This endpoint is used to retrieve or apply acquisition settings, which apply to all modes.  Details of the
 NAcquisitionSettings object can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NAcquisitionSettings.java)
-This endpoint is not available on FS6/LS6/TS6 devices.
+
+On FS6/LS6/TS6 devices only GET is available.  It returns an AsdAcquisitionSettings object instead.  Details can be found
+[here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdAcquisitionSettings.java)
 
 Example usage:
 ```
+# reveNIR
 $ curl --output settings.json http://192.168.42.129:8080/api/v2/acquisitionParams
 $ curl -X PUT -H "Content-Type: application/json" -d @settings.json http://192.168.42.129:8080/api/v2/acquisitionParams
+# FS6/LS6/TS6
+$ curl http://192.168.42.129:8080/api/v2/acquisitionParams
+{"vnirIntegrationTime":136.0,"samplesToAcquire":10,"swir":[{"name":"SWIR1","gain":500,"offset":2048},{"name":"SWIR2","gain":500,"offset":2048}]}
 ```
 
 #### /api/v2/acquire
