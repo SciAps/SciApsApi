@@ -448,9 +448,13 @@ passed which can be obtained from the **apps** field of the InstrumentId object.
 can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NTestResult.java)
 
-FS6/LS6/TS6 devices return an AsdTestResult object instead, which differs only in its metadata.  Details can be found
+FS6/LS6/TS6 devices return an AsdTestResult object instead, which differs in its metadata and adds an `errorMsg` field.
+Details can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdTestResult.java)
 They take no NTestSettings body, and run the test with the settings saved on the analyzer.
+
+`errorMsg` is the reason for a failure in the analyzer's language, and null on success.  It is meant to be displayed, so
+use `status` or `errorCode` in program logic.
 
 Example usage:
 ```
@@ -480,7 +484,8 @@ $ curl -X PUT -H "Content-Type: application/json" -d @settings.json http://192.1
 This endpoint is used to initiate raw spectra acquisition.  Details of the NAcquisitionResult object can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NAcquisitionResult.java)
 
-FS6/LS6/TS6 devices return an AsdAcquisitionResult object instead, which differs only in its metadata.  Details can be found
+FS6/LS6/TS6 devices return an AsdAcquisitionResult object instead, which differs in its metadata and adds an `errorMsg`
+field, the same as in **/api/v2/test**.  Details can be found
 [here,](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdAcquisitionResult.java) and details of
 the metadata [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdAcquisitionMetadata.java)
 

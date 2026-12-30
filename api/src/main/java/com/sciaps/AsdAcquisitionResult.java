@@ -7,6 +7,7 @@ public class AsdAcquisitionResult {
     public String status;
     public boolean abortedByUser;
     public int errorCode;
+    public String errorMsg;                          // Reason for a failure, null on success
     public List<NSpectrum> spectra;
     public List<AsdAcquisitionMetadata> metadata;    // One entry per spectrometer
 }
