@@ -18,9 +18,10 @@ The SciAps Remote Control API allows clients to query and apply acquisition sett
 | /api/v2/wlcalibration             | POST   | mode=[mode]                                                                                        | -                                                                  | -                                                                           | Run a wavelength calibration                                              |
 | /api/v2/energyCal                 | GET    | -                                                                                                  | -                                                                  | XCalibration                                                                | Return calibration coefficients                                           |
 | /api/v2/energyCal                 | POST   | -                                                                                                  | -                                                                  | -                                                                           | Run an energy calibration                                                 |
-| /api/v2/whiteRefCalibrate         | POST   | autoExposure=[true/false]                                                                          | -                                                                  | -                                                                           |                                                                           |
+| /api/v2/whiteRefCalibrate         | POST   | autoExposure=[true/false] (reveNIR)                                                                | -                                                                  | -                                                                           |                                                                           |
+| /api/v2/optimize                  | POST   | -                                                                                                  | -                                                                  | -                                                                           | Optimizes the acquisition settings (only for FS6/LS6/TS6 devices)         |
 | /api/v2/acquisitionParams/user    | GET    | mode=[mode]                                                                                        | -                                                                  | ZAcquisitionSettings<br/>or<br/>XAcquisitionSettings                        | Returns user acquisition settings for the given mode                      |
-| /api/v2/acquisitionParams         | GET    | -                                                                                                  | -                                                                  | NAcquisitionSettings                                                        |                                                                           |
+| /api/v2/acquisitionParams         | GET    | -                                                                                                  | -                                                                  | NAcquisitionSettings<br/>or<br/>AsdAcquisitionSettings                      | Returns acquisition settings                                              |
 | /api/v2/acquisitionParams/user    | PUT    | mode=[mode]                                                                                        | ZAcquisitionSettings<br/>or<br/>XAcquisitionSettings               | -                                                                           | Applies user acquisition settings for the given mode                      |
 | /api/v2/acquisitionParams         | PUT    | -                                                                                                  | NAcquisitionSettings                                               | -                                                                           |                                                                           |
 | /api/v2/acquisitionParams/user    | POST   | mode=[mode]                                                                                        | -                                                                  | -                                                                           | Reset user acquisition settings for the given mode to factory defaults    |
@@ -29,12 +30,12 @@ The SciAps Remote Control API allows clients to query and apply acquisition sett
 | /api/v2/testSettings              | GET    | mode=[mode]                                                                                        | -                                                                  | NTestSettings                                                               | Returns test settings for the given mode                                  |
 | /api/v2/testSettings              | PUT    | mode=[mode]                                                                                        | NTestSettings                                                      | -                                                                           | Applies test settings for the given mode                                  |
 | /api/v2/testSettings              | POST   | mode=[mode]                                                                                        | -                                                                  | -                                                                           | Reset test settings for the given mode to factory defaults                |
-| /api/v2/test/                     | POST   | mode=[mode]                                                                                        | NTestSettings                                                      | NTestResult                                                                 | Runs a test using the given user acquisition settings                     |
+| /api/v2/test/                     | POST   | mode=[mode]                                                                                        | NTestSettings                                                      | NTestResult<br/>or<br/>AsdTestResult                                        | Runs a test using the given user acquisition settings                     |
 | /api/v2/acquisitionParams/factory | GET    | mode=[mode]                                                                                        | -                                                                  | ZFactoryAcquisitionSettings<br/>or<br/>XFactoryAcquisitionSettings          | Returns factory acquisition settings for the given mode                   |
 | /api/v2/acquisitionParams/factory | PUT    | mode=[mode]                                                                                        | ZFactoryAcquisitionSettings<br/>or<br/>XFactoryAcquisitionSettings | -                                                                           | Applies factory acquisition settings for the given mode                   |
 | /api/v2/acquisitionParams/factory | POST   | mode=[mode]                                                                                        | -                                                                  | -                                                                           | Reset factory acquisition settings for the given mode to factory defaults |
 | /api/v2/acquire/{spectra}         | POST   | mode=[mode]<br/>spectraFormat=[format]<br/>homeStage=[true/false] (LIBS)                           | ZFactoryAcquisitionSettings<br/>or<br/>XFactoryAcquisitionSettings | ZAcquisitionResult<br/>or<br/>XAcquisitionResult                            | Acquire spectra using the given factory acquisition settings              |
-| /api/v2/acquire                   | POST   | -                                                                                                  | NAcquisitionSettings                                               | NAcquisitionResult                                                          | Acquire spectra using the given acquisition settings                      |
+| /api/v2/acquire                   | POST   | -                                                                                                  | NAcquisitionSettings                                               | NAcquisitionResult<br/>or<br/>AsdAcquisitionResult                          | Acquire spectra using the given acquisition settings                      |
 | /api/v2/purge/start               | POST   | -                                                                                                  | -                                                                  | -                                                                           | Start Argon purge                                                         |
 | /api/v2/purge/stop                | POST   | -                                                                                                  | -                                                                  | -                                                                           | Stop Argon purge                                                          |
 | /api/v2/purge/status              | GET    | -                                                                                                  | -                                                                  | ArgonPurgeStatus                                                            | Get Argon purge status                                                    |
@@ -80,6 +81,7 @@ $ curl http://192.168.42.129:8080/api/v2/id
 ```
 
 ### Image Capture
+These commands are not available on FS6/LS6/TS6 devices, which have no camera.
 
 #### /api/v2/photo
 This endpoint is used to get a high resolution camera image. The endpoint requires a camera type, either
@@ -378,6 +380,7 @@ $ curl -X POST -H "Content-Type: application/json" -d @settings.json --output ou
 #### /api/v2/config
 Details of the NInstrumentConfig object can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NInstrumentConfig.java)
+This endpoint is not available on FS6/LS6/TS6 devices.
 
 Example usage:
 ```
@@ -399,14 +402,32 @@ $ curl http://192.168.42.129:8080/api/v2/status
 
 #### /api/v2/whiteRefCalibrate
 
-This endpoint causes a White Reference calibration to be performed.  The `autoExposure` parameter controls whether
-the exposure settings are recalculated and saved in addition to the external white reference scaling values.  `AutoExposure`
-is enabled by default.
+This endpoint causes a White Reference calibration to be performed.  `autoExposure` (reveNIR only, default true) also
+recalculates and saves the exposure times.  On FS6/LS6/TS6 devices, use **/api/v2/optimize** to update the acquisition
+settings.
 
 Example usage:
 ```
+# reveNIR
 $ curl -X POST http://192.168.42.129:8080/api/v2/whiteRefCalibrate?autoExposure=true
 {"status":"CODE_SUCCESS","abortedByUser":"false","errorCode":0}
+# FS6/LS6/TS6
+$ curl -X POST http://192.168.42.129:8080/api/v2/whiteRefCalibrate
+{"status":"CODE_SUCCESS","errorMsg":null,"abortedByUser":false,"errorCode":0}
+```
+
+### Optimize
+
+#### /api/v2/optimize
+
+This endpoint is only for FS6/LS6/TS6 devices.  It finds the best VNIR integration time and SWIR gain and offset, and
+saves them as acquisition settings on the analyzer.  Run **/api/v2/whiteRefCalibrate** afterward, as the White Reference has to match the new
+settings.
+
+Example usage:
+```
+$ curl -X POST http://192.168.42.129:8080/api/v2/optimize
+{"status":"CODE_SUCCESS","errorMsg":null,"abortedByUser":false,"errorCode":0}
 ```
 
 ### Tests
@@ -416,6 +437,7 @@ These commands relate to running tests which return mode-specific data, includin
 This endpoint is used to retrieve or apply test settings.  This endpoint requires a mode to be passed which can
 be obtained from the **apps** field of the InstrumentId object.  Details of the NTestSettings object can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NTestSettings.java)
+This endpoint is not available on FS6/LS6/TS6 devices.
 
 Example usage:
 ```
@@ -430,8 +452,21 @@ passed which can be obtained from the **apps** field of the InstrumentId object.
 can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NTestResult.java)
 
+FS6/LS6/TS6 devices return an AsdTestResult object instead, which differs in its metadata and adds an `errorMsg` field.
+Details can be found
+[here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdTestResult.java)
+They take no NTestSettings body, and run the test with the settings saved on the analyzer.
+
+`errorMsg` is the reason for a failure in the analyzer's language, and null on success.  It is meant to be displayed, so
+use `status` or `errorCode` in program logic.
+
+On FS6/LS6/TS6 devices, the `Refl` spectrum is only returned when a White Reference is saved on the analyzer.  Without
+one, a Minerals test fails with `CODE_INVALID_EXT_WHITE_REF`; run **/api/v2/whiteRefCalibrate** first.
+
 Example usage:
 ```
+# Perform a Minerals test on an FS6/LS6/TS6 device
+$ curl -X POST --output output.json http://192.168.42.129:8080/api/v2/test?mode=Minerals
 # Perform an Mining test with default settings
 $ curl -X POST -H "Content-Type: application/json" -d '{}' --output output.json http://192.168.42.129:8080/api/v2/test?mode=Mining
 # Perform an Mining test with specified settings
@@ -446,17 +481,37 @@ This endpoint is used to retrieve or apply acquisition settings, which apply to 
 NAcquisitionSettings object can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NAcquisitionSettings.java)
 
+On FS6/LS6/TS6 devices only GET is available.  It returns an AsdAcquisitionSettings object instead.  Details can be found
+[here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdAcquisitionSettings.java)
+
 Example usage:
 ```
+# reveNIR
 $ curl --output settings.json http://192.168.42.129:8080/api/v2/acquisitionParams
 $ curl -X PUT -H "Content-Type: application/json" -d @settings.json http://192.168.42.129:8080/api/v2/acquisitionParams
+# FS6/LS6/TS6
+$ curl http://192.168.42.129:8080/api/v2/acquisitionParams
+{"vnirIntegrationTime":136.0,"samplesToAcquire":10,"swir":[{"name":"SWIR1","gain":500,"offset":2048},{"name":"SWIR2","gain":500,"offset":2048}]}
 ```
 
 #### /api/v2/acquire
 This endpoint is used to initiate raw spectra acquisition.  Details of the NAcquisitionResult object can be found
 [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/NAcquisitionResult.java)
 
+FS6/LS6/TS6 devices return an AsdAcquisitionResult object instead, which differs in its metadata and adds an `errorMsg`
+field, the same as in **/api/v2/test**.  Details can be found
+[here,](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdAcquisitionResult.java) and details of
+the metadata [here.](https://github.com/SciAps/SciApsApi/tree/master/api/src/main/java/com/sciaps/AsdAcquisitionMetadata.java)
+They take no NAcquisitionSettings body, and acquire with the settings saved on the analyzer.
+
+On FS6/LS6/TS6 devices, the `Refl` spectrum is only returned when the White Reference saved on the analyzer matches the
+acquisition settings; otherwise only `S` (sample DNs) is.  `isWhiteRefOutdated` is true when one is saved but does not
+match.
+
 Example usage:
 ```
+# reveNIR
 $ curl -X POST -H "Content-Type: application/json" -d @settings.json --output output.json http://192.168.42.129:8080/api/v2/acquire
+# FS6/LS6/TS6
+$ curl -X POST --output output.json http://192.168.42.129:8080/api/v2/acquire
 ```
